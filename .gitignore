@@ -1,0 +1,19 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+.secrets*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+credentials*.json
+*service-account*.json
