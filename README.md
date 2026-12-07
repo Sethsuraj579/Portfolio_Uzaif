@@ -84,3 +84,28 @@ Editorial portfolio for **Mohd Uzaif Ansari** — Computer Science & Engineering
 ├── package.json
 └── vite.config.ts
 ```
+
+## Deploy on Netlify
+
+The project includes a preconfigured `netlify.toml` (`npm run build` → `dist/`).
+
+### Option 1: Git Integration (Recommended)
+
+1. Push this repository to GitHub, GitLab, or Bitbucket.
+2. In [Netlify](https://app.netlify.com/), click **Add new site → Import an existing project** and select your repository.
+3. Netlify will auto-detect the settings from `netlify.toml`:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+4. Click **Deploy site**.
+
+### Option 2: Netlify CLI
+
+```bash
+npm run build
+npx netlify-cli deploy --prod --dir=dist
+```
+
+### Option 3: Manual Drag & Drop
+
+Run `npm run build` locally, then drag and drop the generated `dist/` folder into [Netlify Drop](https://app.netlify.com/drop).
+

@@ -62,13 +62,13 @@ export default function App() {
         </div>
       </div>
 
-      {/* Layer 20: Front portrait cutout over marquee */}
+      {/* Layer 20: Full portrait cutout over marquee */}
       <img
         src={portrait.src}
         alt="Portrait"
-        className={`pointer-events-none absolute inset-0 z-20 h-full w-full object-cover object-top ${
+        className={`pointer-events-none absolute inset-0 z-20 h-full w-full object-contain object-bottom ${
           portrait.ready ? 'anim-rise-in' : 'opacity-0'
-        } ${portrait.ready && !portrait.isCutout ? 'mix-blend-lighten' : ''}`}
+        }`}
         style={{ animationDelay: '300ms' }}
       />
 

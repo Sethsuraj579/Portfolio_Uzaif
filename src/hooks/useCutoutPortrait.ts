@@ -7,9 +7,9 @@ interface CutoutResult {
 }
 
 /**
- * Removes a solid black studio backdrop connected to the outer image borders
- * using a fast BFS flood fill and 1px edge feathering so the foreground subject
- * remains opaque while marquee typography can pass cleanly behind them.
+ * Removes solid studio backdrops (either pure black or light neutral grey)
+ * connected to the outer borders using a BFS flood fill and edge feathering
+ * so the full foreground subject remains opaque while marquee text passes behind.
  */
 export function useCutoutPortrait(sourceUrl: string): CutoutResult {
   const [result, setResult] = useState<CutoutResult>({
@@ -50,19 +50,40 @@ export function useCutoutPortrait(sourceUrl: string): CutoutResult {
       const data = imageData.data;
       const total = width * height;
 
+      // Sample top-left and top-right corners to detect dark vs light studio backdrop
+      const tlR = data[0];
+      const tlG = data[1];
+      const tlB = data[2];
+      const trOff = (width - 1) * 4;
+      const trR = data[trOff];
+      const trG = data[trOff + 1];
+      const trB = data[trOff + 2];
+
+      const cornerAvg = (tlR + tlG + tlB + trR + trG + trB) / 6;
+      const isLightBackdrop = cornerAvg > 140;
+
+      const isBackdropPixel = (pixelIndex: number): boolean => {
+        const offset = pixelIndex * 4;
+        const r = data[offset];
+        const g = data[offset + 1];
+        const b = data[offset + 2];
+
+        if (isLightBackdrop) {
+          const minC = Math.min(r, g, b);
+          const maxC = Math.max(r, g, b);
+          return minC >= 165 && maxC - minC <= 18;
+        }
+        return r <= 12 && g <= 12 && b <= 12;
+      };
+
       const bgMask = new Uint8Array(total);
       const queue = new Int32Array(total);
       let head = 0;
       let tail = 0;
 
-      const isBlackBg = (pixelIndex: number): boolean => {
-        const offset = pixelIndex * 4;
-        return data[offset] <= 10 && data[offset + 1] <= 10 && data[offset + 2] <= 10;
-      };
-
       const seed = (x: number, y: number) => {
         const idx = y * width + x;
-        if (bgMask[idx] === 0 && isBlackBg(idx)) {
+        if (bgMask[idx] === 0 && isBackdropPixel(idx)) {
           bgMask[idx] = 1;
           queue[tail++] = idx;
         }
@@ -84,35 +105,35 @@ export function useCutoutPortrait(sourceUrl: string): CutoutResult {
 
         if (x > 0) {
           const left = idx - 1;
-          if (bgMask[left] === 0 && isBlackBg(left)) {
+          if (bgMask[left] === 0 && isBackdropPixel(left)) {
             bgMask[left] = 1;
             queue[tail++] = left;
           }
         }
         if (x < width - 1) {
           const right = idx + 1;
-          if (bgMask[right] === 0 && isBlackBg(right)) {
+          if (bgMask[right] === 0 && isBackdropPixel(right)) {
             bgMask[right] = 1;
             queue[tail++] = right;
           }
         }
         if (y > 0) {
           const up = idx - width;
-          if (bgMask[up] === 0 && isBlackBg(up)) {
+          if (bgMask[up] === 0 && isBackdropPixel(up)) {
             bgMask[up] = 1;
             queue[tail++] = up;
           }
         }
         if (y < height - 1) {
           const down = idx + width;
-          if (bgMask[down] === 0 && isBlackBg(down)) {
+          if (bgMask[down] === 0 && isBackdropPixel(down)) {
             bgMask[down] = 1;
             queue[tail++] = down;
           }
         }
       }
 
-      // Apply transparency and 1px soft edge feathering on border pixels
+      // Apply transparency and 1px soft edge feathering on contour pixels
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const idx = y * width + x;
@@ -130,9 +151,25 @@ export function useCutoutPortrait(sourceUrl: string): CutoutResult {
             (y < height - 1 && bgMask[idx + width] === 1);
 
           if (touchesBg) {
-            const maxChan = Math.max(data[offset], data[offset + 1], data[offset + 2]);
-            if (maxChan < 36) {
-              const alpha = Math.max(0, Math.min(255, Math.round(((maxChan - 8) / 28) * 255)));
+            const r = data[offset];
+            const g = data[offset + 1];
+            const b = data[offset + 2];
+            const minChan = Math.min(r, g, b);
+            const maxChan = Math.max(r, g, b);
+
+            if (isLightBackdrop) {
+              if (minChan > 100 && maxChan - minChan <= 22) {
+                const alpha = Math.max(
+                  0,
+                  Math.min(255, Math.round(((172 - minChan) / 72) * 255)),
+                );
+                data[offset + 3] = alpha;
+              }
+            } else if (maxChan < 36) {
+              const alpha = Math.max(
+                0,
+                Math.min(255, Math.round(((maxChan - 8) / 28) * 255)),
+              );
               data[offset + 3] = alpha;
             }
           }

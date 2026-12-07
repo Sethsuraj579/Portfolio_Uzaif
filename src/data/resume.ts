@@ -13,7 +13,8 @@ export interface SocialItem {
 export const BACKGROUND_IMAGE_URL =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260729_022513_486985a2-ac8c-4278-91a8-071dcd9fcaff.png&w=1280&q=85';
 
-export const PORTRAIT_IMAGE_URL = '/assets/aistudio/image_32ec1170.png';
+export const PORTRAIT_IMAGE_URL =
+  '/assets/aistudio/WhatsApp_Image_2026-12-07_at_4.41.55_PM_d32d92d2.jpeg';
 export const RESUME_PDF_URL = '/assets/aistudio/Mohd_Uzaif_Ansari_Resume_e2aa4858.pdf';
 
 export const NAV_ITEMS: NavItem[] = [
